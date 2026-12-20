@@ -1,19 +1,32 @@
-cmake_minimum_required(VERSION 3.24)
-project(stock_exchange LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.20)
+project(minix LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
-add_library(exchange_core INTERFACE)
-target_include_directories(exchange_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_compile_features(exchange_core INTERFACE cxx_std_20)
-
-if(MSVC)
-    target_compile_options(exchange_core INTERFACE /W4 /EHs-c- /O2)
-else()
-    target_compile_options(exchange_core INTERFACE -Wall -Wextra -Wpedantic -fno-exceptions -O3)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)   # benchmarks are meaningless in Debug
 endif()
 
-add_executable(stock_exchange src/main.cpp)
-target_link_libraries(stock_exchange PRIVATE exchange_core)
+find_package(Threads REQUIRED)
+
+# Header-only "library": everything lives in src/, include as "core/types.h" etc.
+add_library(minix INTERFACE)
+target_include_directories(minix INTERFACE src)
+target_compile_features(minix INTERFACE cxx_std_20)
+target_compile_options(minix INTERFACE -Wall -Wextra -Wpedantic -fno-exceptions)
+target_link_libraries(minix INTERFACE Threads::Threads)
+
+add_executable(exchange        src/exchange_main.cpp)
+add_executable(replay          tools/replay.cpp)
+add_executable(bench           tools/bench.cpp)
+add_executable(liquidity_bot   tools/liquidity_bot.cpp)
+add_executable(trader_terminal tools/trader_terminal.cpp)
+add_executable(test_order_book tests/test_order_book.cpp)
+foreach(t exchange replay bench liquidity_bot trader_terminal test_order_book)
+  target_link_libraries(${t} PRIVATE minix)
+endforeach()
+
+enable_testing()
+add_test(NAME order_book COMMAND test_order_book)
