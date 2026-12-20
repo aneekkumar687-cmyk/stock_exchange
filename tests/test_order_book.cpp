@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <cstddef>
 #include <vector>
 #include "matching/matching_engine.h"
 
@@ -66,7 +67,7 @@ struct Result {
   std::vector<Event> events;
 };
 
-static Result run(Engine &e, const InboundOrder &o) {
+template <std::size_t Cap> static Result run(MatchingEngine<Cap> &e, const InboundOrder &o) {
   auto s = e.process(o);
   return {std::vector<Event>(s.begin(), s.end())};
 }
