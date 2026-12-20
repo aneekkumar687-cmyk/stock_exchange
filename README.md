@@ -42,7 +42,7 @@ Press Ctrl-C on `exchange` to print the event-stream FNV-1a checksum, then verif
 
 ## Benchmarks
 
-Run `./build/bench` on your machine and paste the actual output here along with CPU model, compiler version, and build flags.
+`./build/bench` (`tools/bench.cpp`) measures mixed-order matching latency and 20M-item SPSC throughput.
 
 ## Design Notes & Known Trade-offs
 
