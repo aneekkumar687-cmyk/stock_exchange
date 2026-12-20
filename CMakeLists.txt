@@ -11,7 +11,6 @@ endif()
 
 find_package(Threads REQUIRED)
 
-# Header-only "library": everything lives in src/, include as "core/types.h" etc.
 add_library(minix INTERFACE)
 target_include_directories(minix INTERFACE src)
 target_compile_features(minix INTERFACE cxx_std_20)
